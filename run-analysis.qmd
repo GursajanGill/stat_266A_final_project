@@ -2,7 +2,7 @@
 title: "Auditory Responsiveness in the Mouse Superior Colliculus"
 subtitle: "Finding Auditory-Responsive Neurons in a Large in vivo Dataset"
 author: "Gursajan Gill"
-date: 11/24/2026
+date: 12/11/2026
 format:
   html:
     toc: true
@@ -16,33 +16,32 @@ execute:
 
 # The project at a glance
 
-**Question.** Which neurons collected during a Neuropixels recording are auditory responsive? How many neurons are fast-responsive and how many are slow responsive?
+**Question.** Which neurons collected during a Neuropixels recording are auditory responsive?
 
 **Data.**
 
-| File in `data/raw/`       | Source (link)         | Format   | License / terms |
-|-------------------|------------------|------------------|------------------|
-| data/raw/cluster_info.csv | Neuropixels Recording | Wide CSV | n/a             |
-| data/raw/trials.csv       | Neuropixels Recording | Long CSV | n/a             |
-| data/raw/spikes_part1.csv | Neuropixels Recording | Long CSV | n/a             |
-| data/raw/spikes_part2.csv | Neuropixels Recording | Long CSV | n/a             |
+| File in `data/raw/` | Source (link) | Format | License / terms |
+|------------------|------------------|------------------|------------------|
+| data/raw/cluster_info.csv | Neuropixels Recording | Wide CSV | Unpublished lab data |
+| data/raw/trials.csv | Neuropixels Recording | Long CSV | Unpublished lab data |
+| data/raw/spikes_part1.csv | Neuropixels Recording | Long CSV | Unpublished lab data |
+| data/raw/spikes_part2.csv | Neuropixels Recording | Long CSV | Unpublished lab data |
 
 **Folders.**
 
 ```         
-Final Project/
 ├── README.md               <- Instructions on running this pipeline
 ├── data/
     ├── raw/                <- original raw data
     └── processed/          <- data processed from pipeline
 ├── output/                 <- figures and tables created by analysis pipeline 
 ├── scripts/                <- scripts used in pipeline
-└── Final Report.qmd/       <- this report
+└── run-analysis.qmd/       <- this report
 ```
 
 # Before you render (one time only)
 
-1.  Open this folder in Positron (*File → Open Folder*).
+1.  Open the folder with run-analysis.qmd in Positron (*File → Open Folder*).
 2.  Install the exact package versions:
 
 ```{r}
@@ -87,15 +86,21 @@ We want to use data visualizations to check the quality of the data collected. B
 knitr::include_graphics("output/figures/fig1_good_clusters_histogram.png")
 ```
 
+I used a histogram here instead of line chart because we are using spiking rate (spikes/second or Hz), so this requires time bins therefore a histogram to properly show.
+
 ```{r}
 #| label: plot-fig2
 #| fig-cap: "Figure 2: A comparision of all three cluster types including good neurons, MUAs and noise. We should expect to see good neurons have a strong timelocked response to stimulus onset compared to MUAs and noise."
 knitr::include_graphics("output/figures/fig2_firing_by_cluster.png")
 ```
 
+Although there is no statistical test used to quantitatively describe "heightened firing", there is an obvious population level trend where good neurons have a greater spikes/second (Hz) firing rate than baseline (the "flatter" firing rate at 700-1000ms post stimulus onset).
+
 # Step 4: ZETA Test
 
 The ZETA test (Montijn et al., 2021) uses a cumulative distribution function to measure neuron responsiveness against baseline rate. It is a parameter free test to find responsive neurons in a large electrophysiological dataset like this. This chunk uses reticulate to load and run the ZETA test written originally in Python.
+
+The reason I chose the ZETA test is because a simple spike count relies on setting arbritrary bin sizes which can lead to false positives or false negatives based on the time window you choose. The parameter-free nature of the ZETA test reduces the chance for these pitfalls, further the ZETA test can also find neurons that decrease in firing rate in response to an auditory stimulus as well (inhibitory neurons).
 
 ```{r}
 #| label: python-setup
@@ -156,7 +161,7 @@ knitr::include_graphics("output/figures/fig4_depth_neurons.png")
 # How to render, and how to check it is reproducible:
 
 ``` bash
-quarto render Final_Report.qmd
+quarto render run-analysis.qmd
 ```
 
 Delete `data/processed/` and content in `output/figures` and `output/tables`, restart R, and render again.
@@ -167,6 +172,16 @@ Delete `data/processed/` and content in `output/figures` and `output/tables`, re
 #| label: session-info
 sessionInfo()
 ```
+
+# Conclusion
+
+`r sum(zeta_neurons$responsive)` of the `r nrow(zeta_neurons)` good neurons(`r round(100*mean(zeta_neurons$responsive))`%) are auditory responsive by the ZETA test, and the population as a whole fires more for about 250 ms after sound onset (Figure 1).
+
+# Limitations
+
+- This is only one recording from one mouse, so this data can vary quite a bit from animal to animal
+- Cluster labels when spike sorting are not always perfect: good neurons can get mislabeled as MUAs or noise, and noise/MUAs can be mislabeled as good neurons.
+- ZETA test only says "responsive" or "not responsive", it does not tell you much about the neuron's spiking time-locked to sound, or which sound location the neurons prefers.
 
 # AI and Other Resources Used:
 
