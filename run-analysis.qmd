@@ -29,6 +29,13 @@ execute:
 
 **Folders.**
 
+Create necessary folders because github doesn't like saving empty folders:
+```{r}
+dir.create("output/figures", recursive = TRUE)
+dir.create("data/processed", recursive = TRUE)
+source("scripts/read_data.R")
+```
+
 ```         
 ├── README.md               <- Instructions on running this pipeline
 ├── data/
