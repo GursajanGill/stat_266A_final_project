@@ -1,6 +1,6 @@
 project:
   type: default
   render:
-    - Final_Report.qmd
+    - run-analysis.qmd
   # runs code chunks from the folder with relative paths
   execute-dir: project
